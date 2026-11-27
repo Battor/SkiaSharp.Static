@@ -14,7 +14,10 @@ env:
   SkiaSharpVersion: 3.119.4
 jobs:
   build:
-    runs-on: windows-2025
+    # 与 args.gn 的 clang_win_version = 21 配套：VS 18（windows-2025 镜像）的 STL
+    # 要求 clang ≥ 22，必须退回 windows-2022（VS2022 STL 兼容 clang 21，
+    # 且镜像自带 SDK 10.0.26100.0）
+    runs-on: windows-2022
     permissions:
       id-token: write
       attestations: write
