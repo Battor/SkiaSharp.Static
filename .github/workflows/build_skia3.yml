@@ -26,8 +26,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
       # args.gn 钉了 clang_win_version = 21；LLVM 22 删除了 Skia skcms 用到的
-      # __builtin_ia32_vcvtph2ps256，必须锁定 21.x（21.1.8 为上游验证过的版本）
-      - run: winget install --id LLVM.LLVM --version 21.1.8 --accept-package-agreements --accept-source-agreements --disable-interactivity
+      # __builtin_ia32_vcvtph2ps256，必须锁定 21.x（21.1.8 为上游验证过的版本）。
+      # windows-2022 镜像没有 winget，直接从 LLVM 官方 release 下载 NSIS 包静默安装
+      # （默认装到 C:\Program Files\LLVM，与 args.gn 的 clang_win 路径一致）
+      - name: Install LLVM 21.1.8
+        shell: pwsh
+        run: |
+          $installer = "$env:RUNNER_TEMP\LLVM-21.1.8-win64.exe"
+          Invoke-WebRequest `
+            -Uri "https://github.com/llvm/llvm-project/releases/download/llvmorg-21.1.8/LLVM-21.1.8-win64.exe" `
+            -OutFile $installer
+          $p = Start-Process -FilePath $installer -ArgumentList "/S" -Wait -PassThru
+          exit $p.ExitCode
       - uses: ./.github/actions/build
       - uses: ./.github/actions/deploy
         with:
