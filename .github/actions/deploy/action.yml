@@ -42,12 +42,6 @@ runs:
         subject-name: ${{ env.PackageName }}.nupkg
         subject-digest: sha256:${{ steps.upload-artifact-3.outputs.artifact-digest }}
 
-    - if: startsWith(github.ref, 'refs/tags/')  && !contains(github.ref, '-pre')
-      env:
-        NUGET_KEY: ${{ inputs.NUGET_KEY }}
-      shell: nu {0}
-      run: dotnet nuget push $"($env.PackageName).nupkg" -k $env.NUGET_KEY -s https://api.nuget.org/v3/index.json
-
     - name: Prerelease artifacts
       uses: softprops/action-gh-release@v2
       if: startsWith(github.ref, 'refs/tags/')  && contains(github.ref, '-pre')

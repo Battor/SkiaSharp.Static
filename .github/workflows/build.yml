@@ -1,10 +1,8 @@
 name: build-skia-2.88.9
+# 已禁用 push 触发：本 fork 只需要 Skia 3（见 build_skia3.yml），
+# 保留手动触发入口以免与 build_skia3 重复消耗 CI。
 on:
-  push:
-    paths:
-      - ".github/workflows/**"
-      - ".github/actions/**"
-      - "args.gn"
+  workflow_dispatch:
 defaults:
   run:
     shell: nu {0}
