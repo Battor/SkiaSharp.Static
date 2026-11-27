@@ -22,7 +22,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - run: winget install --id LLVM.LLVM --accept-package-agreements --accept-source-agreements --disable-interactivity
+      # args.gn 钉了 clang_win_version = 21；LLVM 22 删除了 Skia skcms 用到的
+      # __builtin_ia32_vcvtph2ps256，必须锁定 21.x（21.1.8 为上游验证过的版本）
+      - run: winget install --id LLVM.LLVM --version 21.1.8 --accept-package-agreements --accept-source-agreements --disable-interactivity
       - uses: ./.github/actions/build
       - uses: ./.github/actions/deploy
         with:
